@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { MikroOrmModule } from "@mikro-orm/nestjs";
+import { MikroOrmModule } from '@mikro-orm/nestjs';
 import config from './mikro-orm.config.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
