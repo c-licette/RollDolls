@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: rolldolls
       POSTGRES_DB: rolldolls
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
 
