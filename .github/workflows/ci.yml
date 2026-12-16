@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  ci:
+    name: Lint, tests, build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: rolldolls
+          POSTGRES_PASSWORD: rolldolls
+          POSTGRES_DB: rolldolls
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_HOST: localhost
+      DATABASE_PORT: 5432
+      DATABASE_USER: rolldolls
+      DATABASE_PASSWORD: rolldolls
+      DATABASE_NAME: rolldolls
+      JWT_SECRET: secret-de-ci-uniquement
+      JWT_ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 30
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Formatage
+        run: npm run format:check
+
+      - name: Build
+        run: npm run build
+
+      - name: Tests unitaires
+        run: npm test
+
+      - name: Migrations
+        run: npm run migration:up -w api
+
+      - name: Tests e2e de l'API
+        run: npm run test:e2e -w api
