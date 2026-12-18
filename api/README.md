@@ -109,6 +109,195 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 - Website - [https://nestjs.com](https://nestjs.com/)
 - Twitter - [@nestframework](https://twitter.com/nestframework)
 
+## Modèle de données – Contenu de jeu
+
+Cette section présente la structure des données utilisées pour représenter le contenu de jeu de RollDolls.
+
+### 1. Entités principales
+
+| Entité | Champs | Description |
+|---|---|---|
+| `Race` | `id`, `name`, `description`, `image` | Race jouable |
+| `Background` | `id`, `name`, `description`, `image` | Passé du personnage |
+| `GameClass` | `id`, `name`, `description`, `image` | Classe du personnage |
+| `Weapon` | `id`, `name`, `description` | Arme utilisable |
+| `Spell` | `id`, `name`, `description`, `category` | Capacité magique |
+| `Item` | `id`, `name`, `description`, `type` | Objet utilisable |
+
+Les champs `id` sont les clés primaires. Les champs `name` sont uniques.
+
+Les champs `description` et `image` sont facultatifs lorsqu'ils sont présents.
+
+### 2. Catégories des capacités magiques
+
+L'entité `Spell` regroupe les trois familles de capacités magiques.
+
+| Valeur | Famille |
+|---|---|
+| `SPELL` | Sortilèges |
+| `ALCHEMY` | Alchimie |
+| `CORRUPTION` | Corruption |
+
+La catégorie est définie par l'enum `SpellCategory`.
+
+### 3. Types d'objets
+
+L'entité `Item` distingue trois types d'objets.
+
+| Valeur | Type |
+|---|---|
+| `OBJECT` | Objet |
+| `MAGIC_OBJECT` | Objet magique |
+| `POTION` | Potion |
+
+Le type est défini par l'enum `ItemType`.
+
+### 4. Tables de compatibilité
+
+Les tables de compatibilité permettent de définir les éléments accessibles selon la race, le passé et la classe d'un personnage.
+
+| Table | Relations |
+|---|---|
+| `RaceClass` | Race ↔ Classe |
+| `BackgroundClass` | Passé ↔ Classe |
+| `RaceWeapon` | Race ↔ Arme |
+| `ClassWeapon` | Classe ↔ Arme |
+| `RaceSpell` | Race ↔ Sort |
+| `ClassSpell` | Classe ↔ Sort |
+
+Chaque table possède :
+- Un identifiant `id`.
+- Deux relations vers les entités concernées.
+- Une contrainte d'unicité sur la paire de relations afin d'éviter les doublons.
+
+### 5. Diagramme des relations
+
+```mermaid
+erDiagram
+    RACE ||--o{ RACE_CLASS : allows
+    GAME_CLASS ||--o{ RACE_CLASS : allowed_by
+
+    BACKGROUND ||--o{ BACKGROUND_CLASS : allows
+    GAME_CLASS ||--o{ BACKGROUND_CLASS : allowed_by
+
+    RACE ||--o{ RACE_WEAPON : allows
+    WEAPON ||--o{ RACE_WEAPON : allowed_by
+
+    GAME_CLASS ||--o{ CLASS_WEAPON : allows
+    WEAPON ||--o{ CLASS_WEAPON : allowed_by
+
+    RACE ||--o{ RACE_SPELL : allows
+    SPELL ||--o{ RACE_SPELL : allowed_by
+
+    GAME_CLASS ||--o{ CLASS_SPELL : allows
+    SPELL ||--o{ CLASS_SPELL : allowed_by
+
+    RACE {
+        int id PK
+        string name UK
+        text description
+        string image
+    }
+
+    BACKGROUND {
+        int id PK
+        string name UK
+        text description
+        string image
+    }
+
+    GAME_CLASS {
+        int id PK
+        string name UK
+        text description
+        string image
+    }
+
+    WEAPON {
+        int id PK
+        string name UK
+        text description
+    }
+
+    SPELL {
+        int id PK
+        string name UK
+        text description
+        enum category
+    }
+
+    ITEM {
+        int id PK
+        string name UK
+        text description
+        enum type
+    }
+
+    RACE_CLASS {
+        int id PK
+        int race_id FK
+        int game_class_id FK
+    }
+
+    BACKGROUND_CLASS {
+        int id PK
+        int background_id FK
+        int game_class_id FK
+    }
+
+    RACE_WEAPON {
+        int id PK
+        int race_id FK
+        int weapon_id FK
+    }
+
+    CLASS_WEAPON {
+        int id PK
+        int game_class_id FK
+        int weapon_id FK
+    }
+
+    RACE_SPELL {
+        int id PK
+        int race_id FK
+        int spell_id FK
+    }
+
+    CLASS_SPELL {
+        int id PK
+        int game_class_id FK
+        int spell_id FK
+    }
+```
+
+### 6. Statistiques et bonus
+
+Le modèle contient également un système de statistiques organisé en familles.
+
+| Entité | Champs |
+|---|---|
+| `StatFamily` | `id`, `name` |
+| `Stat` | `id`, `name`, `family` |
+| `RaceStatBonus` | `id`, `race`, `stat`, `bonus` |
+| `BackgroundStatBonus` | `id`, `background`, `stat`, `bonus` |
+| `ClassStatBonus` | `id`, `gameClass`, `stat`, `bonus` |
+
+Les bonus de race, de passé et de classe sont conservés séparément.
+
+La formule de calcul prévue est :
+
+`stat_finale = stat_base + bonus_race + bonus_background + bonus_classe`
+
+Les valeurs des bonus seront définies avec l'équipe lore.
+
+### 7. Remarques
+
+- Les compatibilités sont représentées par des tables d'association.
+- Les valeurs des compatibilités seront renseignées ultérieurement avec l'équipe lore.
+- Les descriptions et les illustrations pourront être complétées progressivement.
+- Le modèle est conçu pour permettre l'ajout de contenu sans modifier la structure générale des entités.
+
+
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).

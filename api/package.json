@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@mikro-orm/core": "^7.2.14",
+    "@mikro-orm/decorators": "^7.2.14",
     "@mikro-orm/migrations": "^7.2.14",
     "@mikro-orm/nestjs": "^7.1.0",
     "@mikro-orm/postgresql": "^7.2.14",
